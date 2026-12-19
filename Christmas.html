@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Magical Christmas 🎄</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    color: white;
+    background: linear-gradient(135deg, #063b25, #970b24);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+header {
+    padding: 65px 20px 35px;
+}
+
+h1 {
+    font-size: clamp(32px, 7vw, 55px);
+    color: gold;
+    text-shadow: 0 0 20px orange;
+}
+
+h2 {
+    color: #ffdf78;
+}
+
+p {
+    line-height: 1.6;
+}
+
+button {
+    padding: 14px 25px;
+    border: none;
+    border-radius: 30px;
+    background: gold;
+    color: #382000;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px;
+}
+
+button:hover {
+    background: white;
+    transform: scale(1.05);
+}
+
+section {
+    padding: 35px 20px;
+}
+
+input {
+    padding: 15px;
+    width: min(90%, 320px);
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+}
+
+.gifts {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.gift {
+    font-size: 75px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.gift:hover {
+    transform: scale(1.2) rotate(8deg);
+}
+
+.card {
+    background: rgba(255,255,255,0.13);
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 500px;
+    margin: 20px auto;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+#countdown {
+    font-size: 28px;
+    font-weight: bold;
+    color: gold;
+}
+
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -30px;
+    color: white;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+    }
+}
+
+footer {
+    padding: 25px;
+    background: rgba(0,0,0,0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="snow" aria-hidden="true"></div>
+
+<header>
+    <h1>🎄 MERRY CHRISTMAS 🎅</h1>
+
+    <p>
+        Welcome to Magical Christmas!
+        A place filled with love, joy, blessings and surprises.
+    </p>
+
+    <button onclick="goToGifts()">
+        🎁 Open Your Christmas Gift
+    </button>
+</header>
+
+<section>
+    <h2>⏳ Christmas Countdown</h2>
+    <div id="countdown"></div>
+</section>
+
+<section>
+    <h2>💌 Create Your Christmas Wish</h2>
+
+    <p>Enter your name:</p>
+
+    <input
+        type="text"
+        id="username"
+        placeholder="Your name"
+        maxlength="50"
+    >
+
+    <br><br>
+
+    <button onclick="generateWish()">
+        ✨ Generate Christmas Wish
+    </button>
+
+    <div class="card" id="wishCard" hidden>
+        <h2>🎄 Special Christmas Wish</h2>
+        <p id="wishText"></p>
+
+        <button onclick="shareWish()">
+            📱 Share on WhatsApp
+        </button>
+    </div>
+</section>
+
+<section id="giftSection">
+    <h2>🎁 Choose Your Christmas Gift</h2>
+
+    <p>Click any gift to reveal your surprise!</p>
+
+    <div class="gifts">
+        <button class="gift" onclick="openGift(0)" aria-label="Open gift one">🎁</button>
+        <button class="gift" onclick="openGift(1)" aria-label="Open gift two">🎁</button>
+        <button class="gift" onclick="openGift(2)" aria-label="Open gift three">🎁</button>
+        <button class="gift" onclick="openGift(3)" aria-label="Open gift four">🎁</button>
+        <button class="gift" onclick="openGift(4)" aria-label="Open gift five">🎁</button>
+        <button class="gift" onclick="openGift(5)" aria-label="Open gift six">🎁</button>
+    </div>
+
+    <div class="card" id="giftResult" hidden>
+        <h2>🎉 Surprise!</h2>
+        <p id="giftMessage"></p>
+    </div>
+</section>
+
+<section>
+    <h2>🎅 A Message From Santa</h2>
+
+    <div class="card">
+        <p>
+            Ho Ho Ho! 🎅
+            May your Christmas be filled with happiness,
+            beautiful memories, peace and endless blessings.
+        </p>
+    </div>
+</section>
+
+<footer>
+    🎄 Made with ❤️ | Magical Christmas 🎁
+</footer>
+
+<script>
+
+// CHRISTMAS COUNTDOWN
+
+function updateCountdown() {
+    const now = new Date();
+
+    let year = now.getFullYear();
+
+    let christmas = new Date(year, 11, 25);
+
+    if (now >= new Date(year, 11, 26)) {
+        christmas = new Date(year + 1, 11, 25);
+    }
+
+    const difference = christmas - now;
+
+    if (difference <= 0) {
+        document.getElementById("countdown").textContent =
+            "🎄 Merry Christmas! 🎁";
+        return;
+    }
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference / 3600000) % 24);
+    const minutes = Math.floor((difference / 60000) % 60);
+    const seconds = Math.floor((difference / 1000) % 60);
+
+    document.getElementById("countdown").textContent =
+        `${days} Days ${hours} Hours ${minutes} Minutes ${seconds} Seconds`;
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+
+// CHRISTMAS WISH GENERATOR
+
+let currentWish = "";
+
+function generateWish() {
+    const name = document.getElementById("username").value.trim();
+
+    if (!name) {
+        alert("Please enter your name!");
+        return;
+    }
+
+    currentWish =
+        `🎄 Merry Christmas, ${name}! 🎅\n\n` +
+        `May your life be filled with love, happiness, ` +
+        `success and wonderful surprises. 🎁❤️\n\n` +
+        `Wishing you a magical Christmas and a beautiful New Year! ✨`;
+
+    document.getElementById("wishText").textContent = currentWish;
+    document.getElementById("wishCard").hidden = false;
+}
+
+
+// WHATSAPP SHARING
+
+function shareWish() {
+    if (!currentWish) return;
+
+    const url =
+        "https://wa.me/?text=" +
+        encodeURIComponent(currentWish);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+
+// CHRISTMAS GIFTS
+
+const gifts = [
+    "❤️ Your gift is LOVE! May your heart always be surrounded by love.",
+    "💰 Your gift is PROSPERITY! May success and abundance find you.",
+    "😊 Your gift is HAPPINESS! May your days be filled with laughter.",
+    "🙏 Your gift is BLESSINGS! May peace and favour follow you.",
+    "🌟 Your gift is SUCCESS! May your dreams become reality.",
+    "🎄 Your gift is CHRISTMAS MAGIC! May wonderful surprises come your way."
+];
+
+function openGift(number) {
+    document.getElementById("giftMessage").textContent =
+        gifts[number];
+
+    document.getElementById("giftResult").hidden = false;
+
+    document.getElementById("giftResult").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+// SCROLL TO GIFTS
+
+function goToGifts() {
+    document.getElementById("giftSection").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+// FALLING SNOW
+
+const snowContainer = document.getElementById("snow");
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < 35; i++) {
+        const snowflake = document.createElement("span");
+
+        snowflake.className = "snowflake";
+        snowflake.textContent = "❄";
+
+        snowflake.style.left = Math.random() * 100 + "%";
+        snowflake.style.fontSize = (10 + Math.random() * 15) + "px";
+        snowflake.style.animationDuration =
+            (5 + Math.random() * 7) + "s";
+        snowflake.style.animationDelay =
+            (-Math.random() * 12) + "s";
+
+        snowContainer.appendChild(snowflake);
+    }
+}
+
+</script>
+
+</body>
+</html>
